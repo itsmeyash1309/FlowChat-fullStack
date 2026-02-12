@@ -1,6 +1,7 @@
 import Message from "../database/models/Message.js";
 import User from "../database/models/User.js";
-
+import mongoose, { mongo } from "mongoose";
+import { usersSocket } from "../server.js";
 
 //get all users except the socket, to display on the sidbar
 export const getSidebarUsers = async (req,res)=>{
@@ -29,7 +30,7 @@ export const getSidebarUsers = async (req,res)=>{
     res.json({
         success: true,
         users: filteredUsers,
-        unseenMessages
+        unseenMessages: unseenMessages,
     })
 
     } catch (error) {
@@ -43,23 +44,27 @@ export const getSidebarUsers = async (req,res)=>{
 export const sendMessage = async (req,res)=>{
     try {
         //current user
-        const user1Id = req.user._id;
-        const user2Id = req.params.id;
+        const userId = req.user._id;
+        const selectedUserId = req.params.id;
 
         const messageTxt = req.body.messageTxt;
 
-        await Message.create({
-            senderId: user1Id,
-            receiverId: user2Id,
+        const newMessage = await Message.create({
+            senderId: userId,
+            receiverId: selectedUserId,
             text: messageTxt,
-            isSeen: false
         });
+
+        //emit new message into receivers socket
+        const receiversSocketId = usersSocket[selectedUserId];
+        if(receiversSocketId){
+            io.to(receiversSocketId).emit("newMessage", newMessage);
+        }
+        
 
         return res.status(200).json({
             success:true,
-            from: user1Id,
-            to: user2Id,
-           messageTxt,
+            newMessage
         });
 
     } catch (error) {
@@ -72,10 +77,17 @@ export const sendMessage = async (req,res)=>{
 
 export const getAllMessages = async (req,res)=>{
     try {
-        const user1Id = req.user._id;
-        const user2Id = req.params.id;
+        const userId = new mongoose.Types.ObjectId(req.user._id) ;
+        const selectedUserId = new mongoose.Types.ObjectId(req.params.id);
 
-        const messages = await Message.find({receiverId:user1Id, senderId:user2Id});
+        const messages = await Message.find({
+            $or: [
+                {senderId:userId, receiverId: selectedUserId},
+                {senderId: selectedUserId, receiverId:userId}
+            ]
+        });
+
+        await Message.updateMany({receiverId:userId, senderId: selectedUserId}, {isSeen:true})
         
         res.status(200).json({
             success:true,
@@ -86,6 +98,22 @@ export const getAllMessages = async (req,res)=>{
         res.status(400).json({
             success:false,
             message: "error occured while fetching message"+error.message
+        })
+    }
+}
+
+
+export const markAsSeen = async(req,res)=>{
+    try {
+        const MessageId = req.params.id;
+       await Message.findByIdAndUpdate(MessageId,{isSeen:true});
+       return res.status(200).json({
+        success:true
+       })
+    } catch (error) {
+        return res.status(400).json({
+            success:false,
+            message: error.message,
         })
     }
 }

@@ -1,12 +1,28 @@
 import React, { useState } from 'react'
 import assets from '../assets/Myassets';
+import { useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
+import { useEffect } from 'react';
 
 const LoginPage = () => {
-
+    const {login,authUser} = useContext(AuthContext);
     const [currState, setCurrState] = useState("Sign Up");
     const [fullName, setFullName] = useState("");
     const[email, setEmail] =useState("");
     const [password, setPassword] = useState("");
+
+    useEffect(()=>{
+      if (authUser) {
+        return <Navigate to="/" />;
+      }
+    },[authUser])
+
+    const handleFormSubmit = (e)=>{
+      e.preventDefault();
+      let state = "login"
+      if(currState==="Sign Up") state = "signUp";
+      login(state ,{fullName, email, password});
+    }
   return (
     <>
       <div className="flex backdrop-blur-xl min-h-screen w-full transition-opacity duration-2000 ease-out">
@@ -53,7 +69,7 @@ const LoginPage = () => {
               onChange={(e) => setPassword(e.target.value)}
             />
 
-            <button className="py-3 bg-linear-to-r from-blue-500 to-blue-700 rounded-md cursor-pointer">
+            <button className="py-3 bg-linear-to-r from-blue-500 to-blue-700 rounded-md cursor-pointer" onClick={handleFormSubmit}>
               {currState === "Sign Up" ? "Sign Up" : "Login"}
             </button>
 

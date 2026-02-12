@@ -2,27 +2,55 @@ import React, { useContext, useState } from "react";
 import assets from "../../assets/Myassets";
 import UserPlate from "./UserPlate";
 import { userDummyData } from "../../assets/Myassets";
-import { ChatContext } from "../../context/context";
+import { ChatContext } from "../../context/ChatContext";
+import { AuthContext } from "../../context/AuthContext";
+import { useEffect } from "react";
 
 const SideBar = () => {
+  const { logOut } = useContext(AuthContext);
   const [input, setInput] = useState(null);
-  const {setSelectedUser} = useContext(ChatContext);
+  const { setSelectedUser } = useContext(ChatContext);
+  const [showMenu, setShowMenu] = useState(false);
+
+  //import sidebar users from server
+  const {users, getUsers, getMessages} = useContext(ChatContext);
+
+  const toggleShowMenu = () => {
+    setShowMenu((prev) => !prev);
+  };
 
   const handleInput = (e) => {
     setInput(e.target.value);
   };
-  
+
+  useEffect(()=>{
+    getUsers();
+  },[]);
+
+
+
   return (
     <>
       <div id="root-container" className="flex flex-col gap-2">
-        <div className="h-15 w-full">
-          <div
+        <div className="h-15 w-full relative flex items-center justify-center">
+          <span
             id="sidebar-name"
             className="w-full h-full flex justify-center items-center"
           >
             <h2 className="inline-block font-bold text-2xl">Flow</h2>
             <h2 className="inline-block font-bold text-2xl">Chat</h2>
-          </div>
+          </span>
+          <button
+            onClick={toggleShowMenu}
+            className="absolute right-7 text-2xl hover:bg-neutral-900 cursor-pointer"
+          >
+            ⋮
+          </button>
+          {showMenu && (
+            <div className="absolute right-0.5 bottom-0.5 bg-gray-500">
+              <button onClick={() => logOut()}>LogOut</button>
+            </div>
+          )}
         </div>
 
         <div id="sidebar-search" className="flex justify-center items-center">
@@ -32,21 +60,16 @@ const SideBar = () => {
             className="backdrop-blur-2xl outline-none border border-gray-700 w-[90%] rounded-2xl p-1 pl-5"
           />
         </div>
-           
+
         <div id="userList">
-          {
-            
-            userDummyData.map((userData)=>(
-               
-                <div key={userData._id} onClick={()=>setSelectedUser(userData)}>
-                 <UserPlate
-                   avatar_img={userData.profilePic}
-                   username={userData.fullName}
-                 />
-               </div>
-               
-            ))
-          }
+          {users.map((userData) => (
+            <div key={userData._id} onClick={() =>setSelectedUser(userData)}>
+              <UserPlate
+                avatar_img={userData.profilePic}
+                username={userData.fullName}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </>
