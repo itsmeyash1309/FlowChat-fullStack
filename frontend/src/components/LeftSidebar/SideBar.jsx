@@ -7,13 +7,13 @@ import { AuthContext } from "../../context/AuthContext";
 import { useEffect } from "react";
 
 const SideBar = () => {
-  const { logOut } = useContext(AuthContext);
+  const { logOut, onlineUsers } = useContext(AuthContext);
   const [input, setInput] = useState(null);
   const { setSelectedUser } = useContext(ChatContext);
   const [showMenu, setShowMenu] = useState(false);
 
   //import sidebar users from server
-  const {users, getUsers, getMessages} = useContext(ChatContext);
+  const {users, getUsers, getMessages, unseenMessages, setUnseenMessages} = useContext(ChatContext);
 
   const toggleShowMenu = () => {
     setShowMenu((prev) => !prev);
@@ -26,6 +26,10 @@ const SideBar = () => {
   useEffect(()=>{
     getUsers();
   },[]);
+
+  useEffect(()=>{
+    getUsers();
+  },[onlineUsers])
 
 
 
@@ -65,11 +69,13 @@ const SideBar = () => {
           {users.map((userData) => (
             <div key={userData._id} onClick={() =>setSelectedUser(userData)}>
               <UserPlate
+                user = {userData}
                 avatar_img={userData.profilePic}
                 username={userData.fullName}
+                unseenMessagesCount={unseenMessages[userData._id] || 0}
               />
-            </div>
-          ))}
+            </div>)
+          )}
         </div>
       </div>
     </>

@@ -13,6 +13,7 @@ const ChatContainer = () => {
   };
   const handleSend = (e) => {
     e.preventDefault();
+    sendMessage(typedMsg);
     console.log(typedMsg);
     setTypedMsg("");
   };
@@ -56,7 +57,7 @@ const ChatContainer = () => {
             <div id="chat-view" className="flex-1">
                 //show the messages here
 
-                {console.log(messages)}
+                
             </div>
 
             <div

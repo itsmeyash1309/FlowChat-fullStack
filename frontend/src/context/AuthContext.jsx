@@ -70,7 +70,7 @@ export const AuthContextProvider =  ({children})=>{
     },[])
 
     //connect socket connection 
-    const connectSocket = (userData)=>{
+    const connectSocket = async (userData)=>{
         if(!userData || socket?.connected) return;
 
         const newSocket = io(backendURL, {
@@ -79,9 +79,11 @@ export const AuthContextProvider =  ({children})=>{
             }
         });
 
-        newSocket.connect();
+        newSocket.on("connect", ()=>{
+            console.log("Client Side User Connected", newSocket.id);
+        });
         setSocket(newSocket);
-        newSocket.on('getOnlineUsers',(userIds)=>{
+         newSocket.on('getOnlineUsers',(userIds)=>{
             setOnlineUsers(userIds);
         })
     }

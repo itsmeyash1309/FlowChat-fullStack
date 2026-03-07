@@ -38,7 +38,7 @@ const LoginPage = () => {
 
             {currState === "Sign Up" && (
               <>
-                <label for="Full-name">Full Name</label>
+                <label htmlFor="Full-name">Full Name</label>
                 <input
                   id="Full-name"
                   className="outline-none border-gray-500 border rounded-md p-1"
@@ -49,7 +49,7 @@ const LoginPage = () => {
                 />
               </>
             )}
-            <label for="email">Email</label>
+            <label htmlFor="email">Email</label>
             <input
               id="email"
               className="outline-none border-gray-500 border rounded-md p-1"
@@ -59,7 +59,7 @@ const LoginPage = () => {
               onChange={(e) => setEmail(e.target.value)}
             />
 
-            <label for="password">Password</label>
+            <label htmlFor="password">Password</label>
             <input
               id="password"
               className="outline-none border-gray-500 border rounded-md p-1"

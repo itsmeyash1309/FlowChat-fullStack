@@ -24,8 +24,7 @@ const ChatContextProvider = ({children}) => {
           toast.error("Internal Server Error");
         }
         setUsers(data.users);
-        setUnseenMessages(unseenMessages);
-
+        setUnseenMessages(data.unseenMessages);
       } catch (error) {
         console.log(error);
         toast.error(error.message);
@@ -35,6 +34,7 @@ const ChatContextProvider = ({children}) => {
     //to get messages for selected user
     const getMessages = async()=>{
       try {
+      
        const { data } = await axios.get(`/api/chat/get/${selectedUser._id}`); //{sucess,messages} //userId === selectedUser._id
        if(!data.success){
         toast.error("Internal Server Error");
@@ -49,11 +49,20 @@ const ChatContextProvider = ({children}) => {
 
     //to send message to selected user
     const sendMessage = async(message)=>{
-      const {data} = axios.post(`/api/chat/send/${selectedUser._id}`,message); //{success, newMessage}
-      if (!data.success) {
-        toast.error("Internal Server Error");
+      try {
+        const { data } = await axios.post(
+          `/api/chat/send/${selectedUser._id}`,
+          {messageTxt : message},
+        ); //{success, newMessage}
+        if (!data.success) {
+          toast.error("Internal Server Error");
+        }
+        setMessages((prevMessages) => [...prevMessages, data.newMessage]);
+      } catch (error) {
+        console.log(error);
+        toast.error(error.message);
       }
-      setMessages((prevMessages)=>[...prevMessages, data.newMessage])
+      
     }
 
     const subscribeToMessages = ()=>{
@@ -91,6 +100,7 @@ const ChatContextProvider = ({children}) => {
       messages,
       users,
       unseenMessages,
+      setUnseenMessages,
 
     }
   return (
