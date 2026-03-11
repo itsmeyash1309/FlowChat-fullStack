@@ -50,12 +50,14 @@ const ChatContextProvider = ({children}) => {
     //to send message to selected user
     const sendMessage = async(message)=>{
       try {
+        if(!selectedUser) return;
         const { data } = await axios.post(
           `/api/chat/send/${selectedUser._id}`,
           {messageTxt : message},
         ); //{success, newMessage}
         if (!data.success) {
           toast.error("Internal Server Error");
+          return;
         }
         setMessages((prevMessages) => [...prevMessages, data.newMessage]);
       } catch (error) {

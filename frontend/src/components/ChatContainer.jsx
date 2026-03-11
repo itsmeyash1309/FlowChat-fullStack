@@ -1,7 +1,8 @@
 import React, { useContext, useState } from "react";
 import { ChatContext } from "../context/ChatContext";
 import assets from "../assets/Myassets";
-import { useEffect } from "react";
+import { useEffect,useRef } from "react";
+import MessageTile from "./messageTile";
 
 const ChatContainer = () => {
   const { selectedUser } = useContext(ChatContext);
@@ -24,10 +25,15 @@ const ChatContainer = () => {
     }
   },[selectedUser])
 
+  useEffect(()=>{
+    console.log(messages);
+  },[messages]);
+
+
 
   return (
     <>
-      <div className="flex flex-col">
+      <div className="flex flex-col h-full">
         {!selectedUser ? (
           <div className="flex justify-center items-center flex-col">
             <img src={assets.appLogo} className="bg-cover w-100 h-100"></img>
@@ -43,10 +49,10 @@ const ChatContainer = () => {
               className="w-full p-1 flex items-center bg-neutral-900 rounded-tl-lg rounded-tr-lg opacity-90"
             >
               <div id="avatar" className="w-9 h-9 ml-1">
-                <img
+                {/* <img
                   src={selectedUser.profilePic}
                   className="bg-contain rounded-full"
-                />
+                /> */}
               </div>
 
               <div id="username" className="ml-3">
@@ -54,10 +60,29 @@ const ChatContainer = () => {
               </div>
             </div>
 
-            <div id="chat-view" className="flex-1">
-                //show the messages here
-
-                
+            <div
+              id="chat-view"
+              className="flex-1 overflow-y-auto p-3 space-y-2"
+            >
+              {messages
+                ? messages.map((message) =>
+                    message.senderId === selectedUser._id ? (
+                      <div
+                        key={message._id}
+                        className=" flex w-full justify-start"
+                      >
+                        <MessageTile message={message} />
+                      </div>
+                    ) : (
+                      <div
+                        key={message._id}
+                        className="flex w-full justify-end"
+                      >
+                        <MessageTile message={message} />
+                      </div>
+                    ),
+                  )
+                : null}
             </div>
 
             <div

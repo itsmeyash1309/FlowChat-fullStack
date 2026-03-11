@@ -61,14 +61,14 @@ export const sendMessage = async (req,res)=>{
             io.to(receiversSocketId).emit("newMessage", newMessage);
         }
         
-
         return res.status(200).json({
             success:true,
             newMessage
         });
 
     } catch (error) {
-        res.status(400).json({
+        console.error("Send message error:", error);
+        res.status(500).json({
             success:false,
             message: "error occured while sending message"+error.message
         })
