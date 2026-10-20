@@ -1,0 +1,52 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="prism-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C084FC"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="prism-grad-2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="prism-grad-3" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="40%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="prism-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="prism-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24" result="blur"/>
+    </filter>
+  </defs>
+
+  <!-- Ambient Glow -->
+  <circle cx="200" cy="200" r="110" fill="url(#prism-grad-3)" opacity="0.35" filter="url(#prism-glow)"/>
+  <circle cx="200" cy="180" r="80" fill="url(#prism-grad-1)" opacity="0.4" filter="url(#prism-glow)"/>
+
+  <!-- Outer Facets -->
+  <!-- Top Facet (Crystalline Cap) -->
+  <polygon points="200,50 310,135 200,210 90,135" fill="url(#prism-grad-1)" />
+
+  <!-- Left Lower Facet -->
+  <polygon points="90,135 200,210 200,350 80,265" fill="url(#prism-grad-3)" opacity="0.95" />
+
+  <!-- Right Lower Facet -->
+  <polygon points="310,135 200,210 200,350 320,265" fill="url(#prism-grad-2)" opacity="0.95" />
+
+  <!-- Inner Refraction Shards (Gives 3D depth & brilliance) -->
+  <polygon points="200,100 255,150 200,210 145,150" fill="url(#prism-accent)" opacity="0.35"/>
+  <polygon points="200,210 200,350 140,240" fill="#FFFFFF" opacity="0.12"/>
+  <polygon points="200,210 260,240 200,350" fill="#000000" opacity="0.15"/>
+
+  <!-- Light Refraction Highlight Edges -->
+  <line x1="200" y1="50" x2="200" y2="350" stroke="#FFFFFF" stroke-width="2.5" opacity="0.6"/>
+  <line x1="90" y1="135" x2="200" y2="210" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/>
+  <line x1="310" y1="135" x2="200" y2="210" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/>
+  <line x1="200" y1="50" x2="90" y2="135" stroke="#FFFFFF" stroke-width="1.5" opacity="0.5"/>
+  <line x1="200" y1="50" x2="310" y2="135" stroke="#FFFFFF" stroke-width="1.5" opacity="0.5"/>
+</svg>

@@ -1,22 +1,13 @@
-import React, { use, useEffect, useState } from "react";
+import React from "react";
 import SideBar from "../components/LeftSidebar/SideBar";
 import ChatContainer from "../components/ChatContainer";
-import RightSideBar from "../components/RightSideBar";
-
 
 const HomePage = () => {
-  const [loaded, setLoaded] = useState(false);  
-
-  useEffect(()=>{
-    setLoaded(true);
-  },[]);
-  
   return (
-    <div className="flex w-full h-screen justify-center items-center">
-      <div className={`grid grid-cols-[1fr_2fr] gap-5 overflow-hidden h-[80vh] backdrop-blur-xl w-[70vw] border-2 border-gray-900  transition-opacity duration-2000 ease-out rounded-2xl ${loaded? "opacity-100" : "opacity-0"}`}>
+    <div className="flex w-full h-screen justify-center items-center p-4">
+      <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-4 overflow-hidden h-[85vh] backdrop-blur-2xl w-[90vw] max-w-6xl border border-neutral-800 bg-neutral-950/70 shadow-2xl rounded-2xl transition-all duration-300">
         <SideBar />
         <ChatContainer />
-        {/* <RightSideBar /> */}
       </div>
     </div>
   );

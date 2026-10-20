@@ -1,115 +1,137 @@
-import React, { createContext, useState } from 'react'
-import { userDummyData } from '../assets/Myassets';
-import { useContext } from 'react';
-import { AuthContext } from './AuthContext';
-import toast from 'react-hot-toast';
-import { useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback } from "react";
+import { AuthContext } from "./AuthContext";
+import toast from "react-hot-toast";
 
 export const ChatContext = createContext(null);
 
-
-const ChatContextProvider = ({children}) => {
+const ChatContextProvider = ({ children }) => {
     const [selectedUser, setSelectedUser] = useState(null);
     const [messages, setMessages] = useState([]);
-    const [unseenMessages, setUnseenMessages] = useState([]);
+    const [unseenMessages, setUnseenMessages] = useState({});
     const [users, setUsers] = useState([]);
 
-    const {socket, axios} = useContext(AuthContext);
+    const { socket, axios } = useContext(AuthContext);
 
-    //to get all sidebar users
-    const getUsers = async ()=>{
-      try {
-        const { data } = await axios.get("/api/chat/users"); //{success, users, unseenMessages}
-        if (!data.success) {
-          toast.error("Internal Server Error");
+    // to get all sidebar users
+    const getUsers = useCallback(async () => {
+        try {
+            const { data } = await axios.get("/api/chat/users");
+            if (!data.success) {
+                toast.error(data.message || "Failed to load users");
+                return;
+            }
+            setUsers(data.users || []);
+
+            const unseenMap = {};
+            if (data.unseenMap) {
+                Object.assign(unseenMap, data.unseenMap);
+            } else if (Array.isArray(data.unseenMessages)) {
+                data.unseenMessages.forEach((item) => {
+                    unseenMap[item._id] = item.count;
+                });
+            }
+            setUnseenMessages(unseenMap);
+        } catch (error) {
+            console.error("Error fetching users:", error);
+            const msg = error.response?.data?.message || error.message || "Error fetching users";
+            toast.error(msg);
         }
-        setUsers(data.users);
-        setUnseenMessages(data.unseenMessages);
-      } catch (error) {
-        console.log(error);
-        toast.error(error.message);
-      }
-    }
+    }, [axios]);
 
-    //to get messages for selected user
-    const getMessages = async()=>{
-      try {
-      
-       const { data } = await axios.get(`/api/chat/get/${selectedUser._id}`); //{sucess,messages} //userId === selectedUser._id
-       if(!data.success){
-        toast.error("Internal Server Error");
-       }
-       setMessages(data.messages);
+    // to get messages for selected user
+    const getMessages = useCallback(async (userIdToFetch) => {
+        const targetId = userIdToFetch || selectedUser?._id;
+        if (!targetId) return;
 
-      } catch (error) {
-        console.log(error);
-        toast.error(error.message);
-      }
-    }
+        try {
+            const { data } = await axios.get(`/api/chat/get/${targetId}`);
+            if (!data.success) {
+                toast.error(data.message || "Failed to fetch messages");
+                return;
+            }
+            setMessages(data.messages || []);
 
-    //to send message to selected user
-    const sendMessage = async(message)=>{
-      try {
-        if(!selectedUser) return;
-        const { data } = await axios.post(
-          `/api/chat/send/${selectedUser._id}`,
-          {messageTxt : message},
-        ); //{success, newMessage}
-        if (!data.success) {
-          toast.error("Internal Server Error");
-          return;
+            // clear unseen messages for this user
+            setUnseenMessages((prev) => ({
+                ...prev,
+                [targetId]: 0,
+            }));
+        } catch (error) {
+            console.error("Error fetching messages:", error);
+            const msg = error.response?.data?.message || error.message || "Error fetching messages";
+            toast.error(msg);
         }
-        setMessages((prevMessages) => [...prevMessages, data.newMessage]);
-      } catch (error) {
-        console.log(error);
-        toast.error(error.message);
-      }
-      
-    }
+    }, [axios, selectedUser]);
 
-    const subscribeToMessages = ()=>{
-      if(!socket) return;
-      socket.on("newMessage",(newMessage)=>{
-        if(selectedUser && newMessage.senderId===selectedUser._id){
-          newMessage.seen = true;
-          setMessages((prevMessages)=>[...prevMessages, newMessage]);
-          axios.put(`/api/chat/mark/${newMessage._id}`)
+    // to send message to selected user
+    const sendMessage = async (message) => {
+        if (!selectedUser || !message || !message.trim()) return;
+
+        try {
+            const { data } = await axios.post(
+                `/api/chat/send/${selectedUser._id}`,
+                { messageTxt: message.trim() }
+            );
+            if (!data.success) {
+                toast.error(data.message || "Failed to send message");
+                return;
+            }
+            setMessages((prevMessages) => [...prevMessages, data.newMessage]);
+        } catch (error) {
+            console.error("Error sending message:", error);
+            const msg = error.response?.data?.message || error.message || "Failed to send message";
+            toast.error(msg);
         }
-        else{
-          setUnseenMessages((prevUnseenMessages)=>({
-          ...prevUnseenMessages,
-          [newMessage.senderId] : prevUnseenMessages[newMessage.senderId]? prevUnseenMessages[newMessage.senderId]+1 :1
-        }));
+    };
+
+    // select user and fetch their messages
+    const handleSelectUser = (user) => {
+        setSelectedUser(user);
+        if (user?._id) {
+            getMessages(user._id);
         }
-      })
-    }
+    };
 
-    const unsubscribeToMessages = ()=>{
-        if(socket) socket.off("newMessage");
-    }
+    useEffect(() => {
+        if (!socket) return;
 
-    useEffect(()=>{
-      subscribeToMessages();
-      return ()=>unsubscribeToMessages();
-    },[socket, selectedUser]);
+        const handleNewMessage = (newMessage) => {
+            if (selectedUser && String(newMessage.senderId) === String(selectedUser._id)) {
+                newMessage.isSeen = true;
+                setMessages((prevMessages) => [...prevMessages, newMessage]);
+                axios.put(`/api/chat/mark/${newMessage._id}`).catch(console.error);
+            } else {
+                setUnseenMessages((prev) => ({
+                    ...prev,
+                    [newMessage.senderId]: ((prev && prev[newMessage.senderId]) || 0) + 1,
+                }));
+            }
+        };
 
-    const value ={
-      selectedUser,
-      setSelectedUser,
-      getUsers,
-      getMessages,
-      sendMessage,
-      messages,
-      users,
-      unseenMessages,
-      setUnseenMessages,
+        socket.on("newMessage", handleNewMessage);
 
-    }
-  return (
-    <ChatContext.Provider value={value}>
-        {children}
-    </ChatContext.Provider>
-  )
-}
+        return () => {
+            socket.off("newMessage", handleNewMessage);
+        };
+    }, [socket, selectedUser, axios]);
+
+    const value = {
+        selectedUser,
+        setSelectedUser: handleSelectUser,
+        getUsers,
+        getMessages,
+        sendMessage,
+        messages,
+        users,
+        unseenMessages,
+        setUnseenMessages,
+    };
+
+    return (
+        <ChatContext.Provider value={value}>
+            {children}
+        </ChatContext.Provider>
+    );
+};
 
 export default ChatContextProvider;

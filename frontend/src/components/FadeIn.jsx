@@ -1,18 +1,8 @@
-import { useEffect, useState } from "react";
+import React from "react";
 
-export default function FadeIn({ children }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    setVisible(true);
-  }, []);
-
+export default function FadeIn({ children, className = "" }) {
   return (
-    <div
-      className={`transition-opacity duration-800 ease-in-out ${
-        visible ? "opacity-100" : "opacity-20"
-      }`}
-    >
+    <div className={`animate-fade-in ${className}`}>
       {children}
     </div>
   );

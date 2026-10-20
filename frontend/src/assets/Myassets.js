@@ -1,5 +1,5 @@
 import homeBg from './home-bg.avif';
-import appLogo from './FlowChat-logo.png';
+import appLogo from './prismora-logo.svg';
 import appName from './app-name.jpg';
 import martin_png from './profile_martin.png';
 import alison_png from './profile_alison.png';
