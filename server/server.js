@@ -20,38 +20,36 @@ const server = http.createServer(app);
 
 //middlewares
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 app.use(cors());
 
-app.use("/api/auth",userRouter);
-app.use('/api/chat',msgRouter);
+app.use("/api/auth", userRouter);
+app.use("/api/chat", msgRouter);
 
-export const io = new Server(server,{
-    cors: {origin: "*"}
+export const io = new Server(server, {
+    cors: { origin: "*" }
 });
 
 //to store online users
-export const usersSocket = {} // userId: socketId
+export const usersSocket = {}; // userId: socketId
 
-io.on("connection", (socket)=>{
+io.on("connection", (socket) => {
     const userId = socket.handshake.query.userId;
     console.log("user Connected", userId);
 
-    if(userId) usersSocket[userId] = socket.id;
+    if (userId) usersSocket[userId] = socket.id;
 
     //emit online users to all connected clients
     io.emit("getOnlineUsers", Object.keys(usersSocket));
 
-    socket.on("disconnect", ()=>{
+    socket.on("disconnect", () => {
         console.log("User Disconnected", userId);
         delete usersSocket[userId];
         io.emit("getOnlineUsers", Object.keys(usersSocket));
-    })
-})
+    });
+});
 
-
-
-
-server.listen(process.env.PORT,()=>{
-    console.log("server is live");
-})
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => {
+    console.log(`server is live on port ${PORT}`);
+});
